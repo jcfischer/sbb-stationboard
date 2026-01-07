@@ -8,7 +8,6 @@
 {% assign transportHideGroups = trmnl.plugin_settings.custom_fields_values.transport_hidegroups | default: 0 %}
 {% assign cablewayIcon = trmnl.plugin_settings.custom_fields_values.cableway_icon | default: "Gondel" %}
 
-
 <div style="display:flex;flex-direction:column;height:100%;width:100%;">
   <div style="flex:1 1 auto;display:flex;flex-direction:column;width:100%;">
     <div style="width:100%;padding-left:8px;padding-right:8px;box-sizing:border-box;">
@@ -17,7 +16,7 @@
           <tr>
             <th class="col-sym"><span class="sr-only">Symbol</span></th>
             <th class="col-lineno"><span class="sr-only">Liniennummer</span></th>
-            <th class="col-linie"><span class="title title--big">Linie</span></th>
+            <th class="col-linie"><span class="title title--big">Ziel</span></th>
             <th class="col-abfahrt"><span class="title title--big">Abfahrt</span></th>
             <th class="col-delay"><span class="sr-only">Verspätung / Infos</span></th>
 {% if walkingTime >0  %}
@@ -66,12 +65,9 @@
     width: 10%;
     text-align: left;
   }
-
+  
   {% if walkingTime > 0 %}
-  .col-linie {
-    width: 39%;
-    text-align: left;
-  }
+  .col-linie  { width:39%;  text-align:left; }
   {% else %}
   .col-linie  { width:50%;  text-align:left; }
   {% endif %}
@@ -98,6 +94,7 @@
   }
 </style>
 
+
 <script>
   /* -------- Liquid -> data-Attribute -------- */
   document.body.setAttribute('data-station', '{{ station }}');
@@ -116,13 +113,20 @@
   {% assign id_count = station_id | split: "," | size  | minus: 1 %}
 
   {% for i in (0..id_count) %}
+
   {% capture idx_key %}IDX_{{ i }}{% endcapture %}
   {% assign current_data = [idx_key] %}
-  {% if current_data %}
+ 
   window.stationboardData.stationboard.push(...{{ current_data.stationboard | json }})
-  {% endif %}
+
   {% endfor %}
-  window.stationboardData.stationboard.sort((a,b) =>  a.stop['departure'] > b.stop['departure'])
+  window.stationboardData.stationboard.sort((a,b) =>  a.stop['departure'] > b.stop['departure']);
+
+  document.write( window.stationboardData.stationboard[0].number);
+  document.write( window.stationboardData.stationboard[1].number);
+  document.write( window.stationboardData.stationboard[2].number);
+  document.write( window.stationboardData.stationboard[3].number);
+  document.write( window.stationboardData.stationboard[4].number);
 
 
   /* -------- Render with full screen parameters -------- */

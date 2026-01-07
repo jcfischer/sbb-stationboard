@@ -164,7 +164,7 @@
 
     // Get stationboard data (injected by layout-specific file)
     const data = window.stationboardData || {};
-
+  
     let rowsHtml = '';
 
     if (!data || !Array.isArray(data.stationboard) || data.stationboard.length === 0) {
@@ -205,18 +205,17 @@
         const prog = new Date(progRaw);
         if (prog instanceof Date && !isNaN(prog)) delayMinutes = Math.round((prog - departureTime) / 60000);
       }
-      if (delayMinutes > 0) {
+      if (delayMinutes > 1) { 
         delayHtml = `<span class="label label--inverted label--${labelSize}" style="font-weight:bold;">+${delayMinutes} min</span>`;
-      } else if (delayMinutes < 0) {
+      } else if (delayMinutes < -1) {
         delayHtml = `<span class="label label--inverted label--${labelSize}" style="font-weight:bold;">${delayMinutes} min</span>`;
       }
 
       const startOffset = Math.max(0, (walkingTime || 0) - delayMinutes);
       const losUm = new Date(departureTime.getTime() - startOffset * 60000);
-
-      let losUmCol = "";
+      let losUmCol=""
       if(walkingTime > 0){
-        losUmCol = `<td class="col-losum"><span class="label label--${labelSize} time">${losUm.toLocaleTimeString('de-CH', timeOptions)}</span></td>`;
+        losUmCol = `  <td class="col-losum"><span class="label label--${labelSize} time">${losUm.toLocaleTimeString('de-CH', timeOptions)}</span></td>`
       }
       rowsHtml += `
         <tr style="line-height:1.15;">

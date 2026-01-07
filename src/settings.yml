@@ -7,7 +7,7 @@ polling_verb: get
 polling_url: "{% assign ids = station_id | split: \",\" %}\r\n{% for id in ids %}\r\nhttps://transport.opendata.ch/v1/stationboard?id={{ id }}&limit=30&fields[]=stationboard/category&fields[]=stationboard/number&fields[]=stationboard/to&fields[]=stationboard/stop/departure&fields[]=stationboard/stop/prognosis/departure\r\n{% endfor %}\r\n"
 polling_headers: ''
 polling_body: ''
-id: 166116
+id: 197983
 custom_fields:
 - keyname: doesnt_matter
   name: About This Plugin

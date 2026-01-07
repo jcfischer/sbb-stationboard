@@ -19,15 +19,15 @@
             <!-- Spalte 2: Liniennummer (10% links) – Name nur im Code -->
             <th class="col-lineno"><span class="sr-only">Liniennummer</span></th>
             <!-- Spalte 3: Linie (40% links) – sichtbar -->
-            <th class="col-linie"><span class="title title--big">Linie</span></th>
+            <th class="col-linie"><span class="title title--big">Ziel</span></th>
             <!-- Spalte 4: Abfahrt (15% rechts) – sichtbar -->
             <th class="col-abfahrt"><span class="title title--big">Abfahrt</span></th>
             <!-- Spalte 5: Verspätung/Infos (15% rechts) – Name nur im Code -->
             <th class="col-delay"><span class="sr-only">Verspätung / Infos</span></th>
             <!-- Spalte 6: Los um (15% rechts) – sichtbar -->
-            {% if walkingTime > 0 %}
+{% if walkingTime >0  %}
             <th class="col-losum"><span class="title title--big">Los um</span></th>
-            {% endif %}
+{% endif %}
           </tr>
         </thead>
         <tbody id="departures-body">
@@ -59,7 +59,7 @@
   .col-sym img { filter: grayscale(100%) contrast(200%) invert(1); }
   .col-lineno { width:10%; text-align:left; }
   {% if walkingTime > 0 %}
-  .col-linie  { width:40%; text-align:left; }
+  .col-linie  { width:40%;  text-align:left; }
   {% else %}
   .col-linie  { width:55%;  text-align:left; }
   {% endif %}
@@ -86,6 +86,7 @@
   {% assign id_count = station_id | split: "," | size  | minus: 1 %}
 
   {% for i in (0..id_count) %}
+
   {% capture idx_key %}IDX_{{ i }}{% endcapture %}
   {% assign current_data = [idx_key] %}
   {% if current_data %}
