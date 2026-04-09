@@ -122,13 +122,6 @@
   {% endfor %}
   window.stationboardData.stationboard.sort((a,b) =>  a.stop['departure'] > b.stop['departure']);
 
-  document.write( window.stationboardData.stationboard[0].number);
-  document.write( window.stationboardData.stationboard[1].number);
-  document.write( window.stationboardData.stationboard[2].number);
-  document.write( window.stationboardData.stationboard[3].number);
-  document.write( window.stationboardData.stationboard[4].number);
-
-
   /* -------- Render with full screen parameters -------- */
   renderDepartures(12, 'big');
 </script>
