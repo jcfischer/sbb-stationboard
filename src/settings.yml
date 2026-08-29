@@ -4,7 +4,11 @@ no_screen_padding: 'no'
 dark_mode: 'no'
 static_data: ''
 polling_verb: get
-polling_url: "{% assign ids = station_id | split: \",\" %}\r\n{% for id in ids %}\r\nhttps://transport.opendata.ch/v1/stationboard?id={{ id }}&limit=30&fields[]=stationboard/category&fields[]=stationboard/number&fields[]=stationboard/to&fields[]=stationboard/stop/departure&fields[]=stationboard/stop/prognosis/departure\r\n{% endfor %}\r\n"
+framework_version: 2.3.7
+serverless_language:
+polling_url: |-
+  {% assign ids = station_id | split: "," %}{% for id in ids %}
+  https://transport.opendata.ch/v1/stationboard?id={{ id }}&limit=30&fields[]=stationboard/category&fields[]=stationboard/number&fields[]=stationboard/to&fields[]=stationboard/stop/departure&fields[]=stationboard/stop/prognosis/departure{% endfor %}
 polling_headers: ''
 polling_body: ''
 id: 197983
@@ -58,7 +62,7 @@ custom_fields:
   description: "(z.B. Basel=BS, Stauffacher=Stauff., Barfüsserplatz=Barfi)"
   help_text: Gib an, welche Wörter du in der Tabelle wie abkürzen möchtest. (Mit Kommas getrennt)
   optional: true
-- keyname: minDepartureOffset
+- keyname: min_departure_offset
   field_type: number
   placeholder: '10'
   name: Zeitfilter für Abfahrtsanzeige
@@ -74,4 +78,5 @@ custom_fields:
   description: "(Zahnradbahn oder Gondel)"
   help_text: Wähle „Zahnradbahn“ oder „Gondel“ für dein favorisiertes Icon.
 name: SBB Swiss Stationboard
+description:
 refresh_interval: 15

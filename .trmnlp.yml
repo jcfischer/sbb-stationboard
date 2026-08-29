@@ -6,8 +6,13 @@ watch:
   - .trmnlp.yml
   - src
 
+# Time zone IANA identifier to inject into trmnl.user; see https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+time_zone: Europe/Zurich
+
 # values of custom fields (defined in src/settings.yml)
-custom_fields: {}
+custom_fields:
+  station_name: "Zürich HB"
+  station_id: "8503000,8503001"
 
 # override variables
 variables:
