@@ -116,15 +116,14 @@
   {% for i in (0..id_count) %}
   {% capture idx_key %}IDX_{{ i }}{% endcapture %}
   {% assign current_data = [idx_key] %}
-  window.stationboardData.stationboard.push(...({{ current_data.stationboard | json }} || []));
+  addDepartures({{ current_data.stationboard | json }});
   {% endfor %}
   {% else %}
-  window.stationboardData.stationboard.push(...({{ stationboard | json }} || []));
+  addDepartures({{ stationboard | json }});
   {% endif %}
 
-  window.stationboardData.stationboard.sort((a, b) =>
-    (Date.parse(a?.stop?.departure) || 0) - (Date.parse(b?.stop?.departure) || 0));
+  sortDepartures();
 
   /* -------- Render with full screen parameters -------- */
-  renderDepartures(12, 'big');
+  safeRender(12, 'big');
 </script>

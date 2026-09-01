@@ -235,6 +235,45 @@
     }
     tbody.innerHTML = rowsHtml;
   }
+
+  /* -------- Fail-safe wrappers --------
+     TRMNL renders this page in a headless browser to produce the e-ink image,
+     so any uncaught exception is a render error. Repeated render errors cause
+     TRMNL to pause the plugin. Nothing below may throw. */
+
+  function addDepartures(arr) {
+    try {
+      if (!Array.isArray(arr)) return;
+      for (const entry of arr) {
+        if (entry && typeof entry === 'object') window.stationboardData.stationboard.push(entry);
+      }
+    } catch (e) {
+      /* a malformed station payload must not take down the whole board */
+    }
+  }
+
+  function sortDepartures() {
+    try {
+      window.stationboardData.stationboard.sort((a, b) =>
+        (Date.parse(a && a.stop && a.stop.departure) || 0) - (Date.parse(b && b.stop && b.stop.departure) || 0));
+    } catch (e) {
+      /* leave unsorted rather than fail */
+    }
+  }
+
+  function safeRender(maxRows, labelSize) {
+    try {
+      renderDepartures(maxRows, labelSize);
+    } catch (e) {
+      try {
+        const tbody = document.getElementById('departures-body');
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="6"><span class="label label--' + labelSize +
+            '">Fahrplan momentan nicht verfügbar</span></td></tr>';
+        }
+      } catch (e2) { /* nothing further we can do */ }
+    }
+  }
 </script>
 
 <!-- Common CSS Utilities -->
