@@ -1,6 +1,6 @@
 {% assign station = trmnl.plugin_settings.custom_fields_values.station_name | default: "Zürich, Im Hagacker" %}
 {% assign station_id = trmnl.plugin_settings.custom_fields_values.station_id | default: "8591209" %}
-{% assign walkingTime = trmnl.plugin_settings.custom_fields_values.walking_time | default: 0 %}
+{% assign walkingTime = trmnl.plugin_settings.custom_fields_values.walking_time | plus: 0 %}
 {% assign abbr_string = trmnl.plugin_settings.custom_fields_values.target_abbreviations | default: 0 %}
 {% assign hidewords = trmnl.plugin_settings.custom_fields_values.target_hidewords | default: 0 %}
 {% assign linetarget_filter = trmnl.plugin_settings.custom_fields_values.linetarget_filter | default: 0 %}
@@ -14,18 +14,20 @@
       <table class="table table--condensed table--compact" style="width:100%;margin:0;table-layout:fixed;">
         <thead>
           <tr>
-            <!-- Spalte 1: Symbol (5% links) – Name nur im Code -->
+            <!-- Spalte 1: Symbol (5%) – Name nur im Code -->
             <th class="col-sym"><span class="sr-only">Symbol</span></th>
-            <!-- Spalte 2: Liniennummer (7% links) – Name nur im Code -->
+            <!-- Spalte 2: Liniennummer (7%) – Name nur im Code -->
             <th class="col-lineno"><span class="sr-only">Liniennummer</span></th>
-            <!-- Spalte 3: Linie (35% links) – sichtbar -->
-            <th class="col-linie"><span class="title title--small">Linie</span></th>
-            <!-- Spalte 4: Abfahrt (18% rechts) – sichtbar -->
+            <!-- Spalte 3: Linie (35%) – sichtbar -->
+            <th class="col-linie"><span class="title title--small">Ziel</span></th>
+            <!-- Spalte 4: Abfahrt (18%) – sichtbar, rechtsbündig -->
             <th class="col-abfahrt"><span class="title title--small">Abfahrt</span></th>
-            <!-- Spalte 5: Verspätung/Infos (15% rechts) – Name nur im Code -->
+            <!-- Spalte 5: Verspätung/Infos (15%) – Name nur im Code -->
             <th class="col-delay"><span class="sr-only">Verspätung / Infos</span></th>
-            <!-- Spalte 6: Los um (10% rechts) – sichtbar -->
+            <!-- Spalte 6: Los (10%) – sichtbar, rechtsbündig -->
+            {% if walkingTime >0  %}
             <th class="col-losum"><span class="title title--small">Los</span></th>
+            {% endif  %}
           </tr>
         </thead>
         <tbody id="departures-body">
@@ -41,24 +43,29 @@
     <div style="display:flex;align-items:center;">
       <img class="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAAAXNSR0IArs4c6QAAAGBJREFUKJHd0EEOwCAIBMDd7f8/3MTQAwVRa3qXi8gYRIFjgu9qAGgA2JRVFfP0Mt8mFvOSdWzVPLXAW4N1ZV7wMSu3BlBb+m9bHjInqqNHxCFh1WwgLNq/S5h1+Mpj4gGrAxoVOFGx+gAAAABJRU5ErkJggg=="/>
     </div>
-    <span class="instance" style="margin-left:auto;">{{ station }}</span>
-    <span class="instance">{{ trmnl.system.timestamp_utc | plus: trmnl.user.utc_offset | date: "%d.%m.%y - %H:%M" }}</span>
-
+    <span class="title">{{ station }}</span>
+    <span class="instance">{{ trmnl.system.timestamp_utc | plus: trmnl.user.utc_offset | date: "%e %b %H:%M" }}</span>
   </div>
 </div>
 
 <!-- Layout-specific CSS -->
 <style>
-  :root { --gap-45: 10px; } /* Abstand zwischen Spalte 4 und 5 */
+  :root { --gap-45: 10px; } /* kleiner Abstand zwischen Abfahrt (4) und Verspätung (5) */
 
-  /* Column widths for half vertical layout */
-  .col-sym    { width:8%;  text-align:left; }
-  .col-lineno { width:10%; text-align:left; }
-  .col-linie  { width:25%; text-align:left; }
-  .col-abfahrt{ width:15%; text-align:right; padding-right:0 !important; white-space:nowrap; }
-  .col-delay  { width:20%; text-align:right; white-space:nowrap; padding-left:var(--gap-45); }
-  .col-losum  { width:10%; text-align:right; padding-right:1px !important; white-space:nowrap; }
+  /* Column widths for quadrant layout */
+  .col-sym    { width:9%;   text-align:left; }
+  .col-sym img { filter: grayscale(100%) contrast(200%) invert(1); }
+  .col-lineno { width:12%;   text-align:left; }
+  {% if walkingTime > 0 %}
+  .col-linie  { width:39%;  text-align:left; }
+  {% else %}
+  .col-linie  { width:49%;  text-align:left; }
+  {% endif %}
+  .col-abfahrt{ width:15%;  text-align:right; padding-right:0 !important; white-space:nowrap; }
+  .col-delay  { width:15%;  text-align:right; white-space:nowrap; padding-left:var(--gap-45); }
+  .col-losum  { width:10%;  text-align:right; padding-right:2px !important; white-space:nowrap; }
 </style>
+
 
 <script>
   /* -------- Liquid -> data-Attribute -------- */
@@ -73,10 +80,23 @@
   document.body.setAttribute('data-cablewayicon', `{{ cablewayIcon }}`);
 
   /* -------- Inject stationboard data -------- */
-  window.stationboardData = {
-    stationboard: {{ stationboard | json }}
-  };
+  window.stationboardData = { stationboard: []};
 
-  /* -------- Render with half vertical parameters -------- */
-  renderDepartures(12, 'big');
+  {% assign id_count = station_id | split: "," | size | minus: 1 %}
+
+  {% if IDX_0 %}
+  {% for i in (0..id_count) %}
+  {% capture idx_key %}IDX_{{ i }}{% endcapture %}
+  {% assign current_data = [idx_key] %}
+  addDepartures({{ current_data.stationboard | json }});
+  {% endfor %}
+  {% else %}
+  addDepartures({{ stationboard | json }});
+  {% endif %}
+
+  sortDepartures();
+
+
+  /* -------- Render with quadrant parameters -------- */
+  safeRender(5, 'big');
 </script>

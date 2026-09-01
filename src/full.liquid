@@ -1,13 +1,12 @@
 {% assign station = trmnl.plugin_settings.custom_fields_values.station_name | default: "Zürich, Im Hagacker" %}
 {% assign station_id = trmnl.plugin_settings.custom_fields_values.station_id | default: "8591209" %}
-{% assign walkingTime = trmnl.plugin_settings.custom_fields_values.walking_time | default: 0 %}
+{% assign walkingTime = trmnl.plugin_settings.custom_fields_values.walking_time | plus: 0 %}
 {% assign abbr_string = trmnl.plugin_settings.custom_fields_values.target_abbreviations | default: 0 %}
 {% assign hidewords = trmnl.plugin_settings.custom_fields_values.target_hidewords | default: 0 %}
 {% assign linetarget_filter = trmnl.plugin_settings.custom_fields_values.linetarget_filter | default: 0 %}
 {% assign minDepartureOffset = trmnl.plugin_settings.custom_fields_values.min_departure_offset | default: 0 %}
 {% assign transportHideGroups = trmnl.plugin_settings.custom_fields_values.transport_hidegroups | default: 0 %}
 {% assign cablewayIcon = trmnl.plugin_settings.custom_fields_values.cableway_icon | default: "Gondel" %}
-
 
 <div style="display:flex;flex-direction:column;height:100%;width:100%;">
   <div style="flex:1 1 auto;display:flex;flex-direction:column;width:100%;">
@@ -17,10 +16,12 @@
           <tr>
             <th class="col-sym"><span class="sr-only">Symbol</span></th>
             <th class="col-lineno"><span class="sr-only">Liniennummer</span></th>
-            <th class="col-linie"><span class="title title--big">Linie</span></th>
+            <th class="col-linie"><span class="title title--big">Ziel</span></th>
             <th class="col-abfahrt"><span class="title title--big">Abfahrt</span></th>
             <th class="col-delay"><span class="sr-only">Verspätung / Infos</span></th>
+{% if walkingTime >0  %}
             <th class="col-losum"><span class="title title--big">Los um</span></th>
+{% endif %}
           </tr>
         </thead>
         <tbody id="departures-body">
@@ -56,15 +57,20 @@
     text-align: left;
   }
 
+  .col-sym img {
+    filter: grayscale(100%) contrast(200%)  invert(1);
+  }
+
   .col-lineno {
     width: 10%;
     text-align: left;
   }
-
-  .col-linie {
-    width: 39%;
-    text-align: left;
-  }
+  
+  {% if walkingTime > 0 %}
+  .col-linie  { width:39%;  text-align:left; }
+  {% else %}
+  .col-linie  { width:50%;  text-align:left; }
+  {% endif %}
 
   .col-abfahrt {
     width: 15%;
@@ -88,6 +94,7 @@
   }
 </style>
 
+
 <script>
   /* -------- Liquid -> data-Attribute -------- */
   document.body.setAttribute('data-station', '{{ station }}');
@@ -101,10 +108,22 @@
   document.body.setAttribute('data-cablewayicon', `{{ cablewayIcon }}`);
 
   /* -------- Inject stationboard data -------- */
-  window.stationboardData = {
-    stationboard: {{ stationboard | json }}
-  };
+  window.stationboardData = { stationboard: []};
+
+  {% assign id_count = station_id | split: "," | size | minus: 1 %}
+
+  {% if IDX_0 %}
+  {% for i in (0..id_count) %}
+  {% capture idx_key %}IDX_{{ i }}{% endcapture %}
+  {% assign current_data = [idx_key] %}
+  addDepartures({{ current_data.stationboard | json }});
+  {% endfor %}
+  {% else %}
+  addDepartures({{ stationboard | json }});
+  {% endif %}
+
+  sortDepartures();
 
   /* -------- Render with full screen parameters -------- */
-  renderDepartures(12, 'big');
+  safeRender(12, 'big');
 </script>

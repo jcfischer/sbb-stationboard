@@ -73,25 +73,25 @@
   function getCablewayIconHtml() {
     const pref = String(getData('data-cablewayicon', 'Gondel')).toLowerCase();
     if (pref === 'zahnradbahn') {
-      return '<img class="image" src="https://img.icons8.com/ios/25/funicular.png" alt="funicular" style="height:25px;vertical-align:middle;" />';
+      return '<img class="image" src="https://cdn.jsdelivr.net/npm/@sbb-esta/pictograms@0.1.0/picto/funicular-railway-right.svg" alt="funicular" style="height:25px;vertical-align:middle;" />';
     }
-    return '<img class="image" src="https://img.icons8.com/ios/25/cable-car.png" alt="cable-car" style="height:25px;vertical-align:middle;" />';
+    return '<img class="image" src="https://cdn.jsdelivr.net/npm/@sbb-esta/pictograms@0.1.0/picto/cableway-right.svg" alt="cable-car" style="height:25px;vertical-align:middle;" />';
   }
 
   function getLineSymbol(category) {
     const c = String(category || '').toUpperCase();
     if (c === "T" || c === "TRAM")
-      return '<img class="image" src="https://img.icons8.com/ios/25/tram.png" style="height:25px;vertical-align:middle;" />';
+      return '<img class="image" src="https://cdn.jsdelivr.net/npm/@sbb-esta/pictograms@0.1.0/picto/tram-right.svg" style="height:25px;vertical-align:middle;" />';
     if (["IC", "IR", "S", "RE", "EC", "EXT", "R", "RJ", "PE", "ICE"].includes(c))
-      return '<img class="image" src="https://img.icons8.com/ios-filled/25/train.png" style="height:25px;vertical-align:middle;" />';
+      return '<img class="image" src="https://cdn.jsdelivr.net/npm/@sbb-esta/pictograms@0.1.0/picto/train-right.svg" style="height:25px;vertical-align:middle;" />';
     if (["BUS", "NFB", "SN", "B"].includes(c))
-      return '<img class="image" src="https://img.icons8.com/ios-filled/25/bus.png" style="height:25px;vertical-align:middle;" />';
+      return '<img class="image" src="https://cdn.jsdelivr.net/npm/@sbb-esta/pictograms@0.1.0/picto/bus-right.svg" style="height:25px;vertical-align:middle;" />';
     const g = mapCategoryToGroup(c);
     if (g === "ship")
-      return '<img class="image" src="https://img.icons8.com/ios/25/water-transportation.png" style="height:25px;vertical-align:middle;" />';
+      return '<img class="image" src="https://cdn.jsdelivr.net/npm/@sbb-esta/pictograms@0.1.0/picto/jetty-right.svg" style="height:25px;vertical-align:middle;" />';
     if (g === "cableway")
       return getCablewayIconHtml();
-    return '<img class="image" src="https://img.icons8.com/ios-filled/25/bus.png" style="height:25px;vertical-align:middle;" />';
+    return '<img class="image" src="https://cdn.jsdelivr.net/npm/@sbb-esta/pictograms@0.1.0/picto/bus-right.svg" style="height:25px;vertical-align:middle;" />';
   }
 
   /* -------- Text Processing -------- */
@@ -164,7 +164,7 @@
 
     // Get stationboard data (injected by layout-specific file)
     const data = window.stationboardData || {};
-
+  
     let rowsHtml = '';
 
     if (!data || !Array.isArray(data.stationboard) || data.stationboard.length === 0) {
@@ -205,15 +205,18 @@
         const prog = new Date(progRaw);
         if (prog instanceof Date && !isNaN(prog)) delayMinutes = Math.round((prog - departureTime) / 60000);
       }
-      if (delayMinutes > 0) {
+      if (delayMinutes > 1) { 
         delayHtml = `<span class="label label--inverted label--${labelSize}" style="font-weight:bold;">+${delayMinutes} min</span>`;
-      } else if (delayMinutes < 0) {
+      } else if (delayMinutes < -1) {
         delayHtml = `<span class="label label--inverted label--${labelSize}" style="font-weight:bold;">${delayMinutes} min</span>`;
       }
 
       const startOffset = Math.max(0, (walkingTime || 0) - delayMinutes);
       const losUm = new Date(departureTime.getTime() - startOffset * 60000);
-
+      let losUmCol=""
+      if(walkingTime > 0){
+        losUmCol = `  <td class="col-losum"><span class="label label--${labelSize} time">${losUm.toLocaleTimeString('de-CH', timeOptions)}</span></td>`
+      }
       rowsHtml += `
         <tr style="line-height:1.15;">
           <td class="col-sym">${getLineSymbol(category)}</td>
@@ -221,7 +224,7 @@
           <td class="col-linie"><span class="label label--${labelSize}" style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(displayTarget)}</span></td>
           <td class="col-abfahrt"><span class="label label--${labelSize} time">${departureTime.toLocaleTimeString('de-CH', timeOptions)}</span></td>
           <td class="col-delay">${delayHtml}</td>
-          <td class="col-losum"><span class="label label--${labelSize} time">${losUm.toLocaleTimeString('de-CH', timeOptions)}</span></td>
+          ${losUmCol}
         </tr>
       `;
       shown++;
@@ -231,6 +234,45 @@
       rowsHtml = `<tr><td colspan="6"><span class="label label--${labelSize}">Keine passenden Abfahrten gefunden</span></td></tr>`;
     }
     tbody.innerHTML = rowsHtml;
+  }
+
+  /* -------- Fail-safe wrappers --------
+     TRMNL renders this page in a headless browser to produce the e-ink image,
+     so any uncaught exception is a render error. Repeated render errors cause
+     TRMNL to pause the plugin. Nothing below may throw. */
+
+  function addDepartures(arr) {
+    try {
+      if (!Array.isArray(arr)) return;
+      for (const entry of arr) {
+        if (entry && typeof entry === 'object') window.stationboardData.stationboard.push(entry);
+      }
+    } catch (e) {
+      /* a malformed station payload must not take down the whole board */
+    }
+  }
+
+  function sortDepartures() {
+    try {
+      window.stationboardData.stationboard.sort((a, b) =>
+        (Date.parse(a && a.stop && a.stop.departure) || 0) - (Date.parse(b && b.stop && b.stop.departure) || 0));
+    } catch (e) {
+      /* leave unsorted rather than fail */
+    }
+  }
+
+  function safeRender(maxRows, labelSize) {
+    try {
+      renderDepartures(maxRows, labelSize);
+    } catch (e) {
+      try {
+        const tbody = document.getElementById('departures-body');
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="6"><span class="label label--' + labelSize +
+            '">Fahrplan momentan nicht verfügbar</span></td></tr>';
+        }
+      } catch (e2) { /* nothing further we can do */ }
+    }
   }
 </script>
 
