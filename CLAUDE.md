@@ -19,7 +19,7 @@ This is a **TRMNL plugin** that displays live Swiss public transport departure i
 **settings.yml** - Plugin configuration and metadata
 - Defines custom fields (station selection, filters, display options)
 - Configures polling strategy (GET request to transport.opendata.ch)
-- Sets refresh interval (15 seconds)
+- Sets refresh interval (15 minutes; refresh_interval is in MINUTES, not seconds)
 - Contains plugin metadata and help text
 
 **shared.liquid** - Common code shared across all layouts
@@ -135,7 +135,7 @@ Common station IDs:
    - Only affects that particular layout variant
 
 3. Test changes by deploying to TRMNL (no local testing environment)
-4. Changes take effect on next polling cycle (15 seconds)
+4. Changes take effect on next polling cycle (15 minutes)
 
 ### Adding New Features
 

@@ -79,4 +79,4 @@ custom_fields:
   help_text: Wähle „Zahnradbahn“ oder „Gondel“ für dein favorisiertes Icon.
 name: SBB Swiss Stationboard
 description:
-refresh_interval: 60
+refresh_interval: 15
